@@ -12,3 +12,5 @@ Course and Section: CIS 343-01<p>
 ### [Lab 4 Report: Statements](./report/lab4.md)
 
 ### [Lab 5 Report: Variables](./report/lab5.md)
+
+### [Lab 6 Report: Control Flow](./report/lab6.md)
