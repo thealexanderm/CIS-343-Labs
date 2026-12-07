@@ -47,12 +47,14 @@ class Unary(Expr):
     def accept(self, visitor: Visitor):
         return visitor.visitUnary(self)
 
+
 class Variable(Expr):
     def __init__(self, name):
         self.name = name
 
     def accept(self, visitor: Visitor) -> object:
         return visitor.visitVariableExpr(self)
+
 
 class Assign(Expr):
     def __init__(self, name, value):
@@ -61,6 +63,16 @@ class Assign(Expr):
 
     def accept(self, visitor):
         return visitor.visitAssign(self)
+
+
+class Logical(Expr):
+    def __init__(self, left, operator, right):
+        self.left = left
+        self.operator = operator
+        self.right = right
+
+    def accept(self, visitor: Visitor):
+        return visitor.visitLogical(self)
 
 
 class Visitor(Protocol):
@@ -80,4 +92,7 @@ class Visitor(Protocol):
         pass
 
     def visitAssign(self, expr):
+        pass
+
+    def visitLogical(self, expr):
         pass

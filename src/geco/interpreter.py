@@ -10,6 +10,28 @@ class Interpreter(printer_visitor, stmt_visitor):
     def __init__(self) -> None:
         self.environment = Environment()
 
+    def visitWhileStmt(self, stmt):
+        while self.isTruthy(self.evaluate(stmt.condition)):
+            self.execute(stmt.body)
+
+    def visitIfStmt(self, stmt):
+        if self.isTruthy(self.evaluate(stmt.condition)):
+            self.execute(stmt.thenBranch)
+        elif stmt.elseBranch is not None:
+            self.execute(stmt.elseBranch)
+        return None
+
+    def visitLogicalExpr(self, expr):
+        left = self.evaluate(expr.left)
+
+        if expr.operator.type is Tipo.O:
+            if self.isTruthy(left):
+                return left
+            else:
+                if not self.isTruthy(left):
+                    return left
+        return self.evaluate(expr.right)
+
     def visitVarStmt(self, stmt):
         value = None
         if stmt.initializer is not None:
@@ -37,7 +59,7 @@ class Interpreter(printer_visitor, stmt_visitor):
                 self.execute(statement)
         finally:
             self.environment = previous
-    
+
     def visitExpression(self, stmt):
         self.evaluate(stmt.expression)
         return None
@@ -113,7 +135,7 @@ class Interpreter(printer_visitor, stmt_visitor):
                 return float(left) * float(right)  # type: ignore
             case Tipo.MODULO:
                 self.checkNumberOperands(binary.op, left, right)
-                return float(left) % float(right) # type: ignore
+                return float(left) % float(right)  # type: ignore
 
         return None
 

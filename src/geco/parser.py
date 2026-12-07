@@ -1,7 +1,7 @@
 from printer_tool import *
 from token_type import Tipo as t
 from error_handler import ErrorHandler
-from stmt import Print, Expression, Var, Block
+from stmt import Print, Expression, Var, Block, If, While
 
 
 class ParseError(RuntimeError):
@@ -35,15 +35,76 @@ class Parser:
         if self.match([t.ASIGNAR]):
             initializer = self.expression()
 
-        self.consume(t.PUNTO_Y_COMA, "Se espera ';' después de la declaración de la variable.")
+        self.consume(
+            t.PUNTO_Y_COMA, "Se espera ';' después de la declaración de la variable."
+        )
         return Var(name, initializer)
 
     def statement(self):
+        if self.match([t.DESDE]):
+            return self.forStatement()
+        if self.match([t.SI]):
+            return self.ifStatement()
         if self.match([t.IMPRIMIR]):
             return self.printStatement()
+        if self.match([t.MIENTRAS]):
+            return self.whileStatement()
         if self.match([t.LLAVE_IZQ]):
             return Block(self.block())
         return self.expressionStatement()
+
+    def forStatement(self):
+        self.consume(t.PAR_IZQ, "Se espera '(' después de 'desde'.")
+        if self.match([t.PUNTO_Y_COMA]):
+            initializer = None
+        elif self.match([t.DEFINICION]):
+            initializer = self.varDeclaration()
+        else:
+            initializer = self.expressionStatement()
+
+        condition = None
+        if not self.check(t.PUNTO_Y_COMA):
+            condition = self.expression()
+        self.consume(t.PUNTO_Y_COMA, "Se espera ';' después de la condición.")
+
+        increment = None
+        if not self.check(t.PAR_DER):
+            increment = self.expression()
+        self.consume(t.PAR_DER, "Se espera ')' depués de las frases de desde.")
+
+        body = self.statement()
+
+        if increment is not None:
+            body = Block([body, Expression(increment)])
+
+        if condition is None:
+            condition = Literal(True)
+        body = While(condition, body)
+
+        if initializer is not None:
+            body = Block([initializer, body])
+
+        return body
+
+    def whileStatement(self):
+        self.consume(t.PAR_IZQ, "Se espera '(' después de 'mientras'.")
+        condition = self.expression()
+        self.consume(t.PAR_DER, "Se espera ')' después de la condición.")
+        body = self.statement()
+
+        return While(condition, body)
+
+    def ifStatement(self):
+        self.consume(t.PAR_IZQ, "Se espera '(' después de 'si'.")
+        condition = self.expression()
+        self.consume(t.PAR_DER, "Se espera ')' después de la condición de si.")
+
+        thenBranch = self.statement()
+        elseBranch = None
+        if self.match([t.SINO]):
+            elseBranch = self.statement()
+
+        return If(condition, thenBranch, elseBranch)
 
     def block(self):
         statements = []
@@ -62,12 +123,28 @@ class Parser:
         expr = self.expression()
         self.consume(t.PUNTO_Y_COMA, "Se espera ';' después del valor.")
         return Expression(expr)
-    
+
     def expression(self):
         return self.assignment()
 
-    def assignment(self):
+    def Or(self):
+        expr = self.And()
+        while self.match([t.O]):
+            operator = self.previous()
+            right = self.And()
+            expr = Logical(expr, operator, right)
+
+        return expr
+
+    def And(self):
         expr = self.equality()
+        operator = self.previous()
+        right = self.equality()
+        expr = Logical(expr, operator, right)
+        return expr
+
+    def assignment(self):
+        expr = self.Or()
         if self.match([t.ASIGNAR]):
             equals = self.previous()
             value = self.assignment()
@@ -141,11 +218,7 @@ class Parser:
 
     def factor(self):
         expr = self.unary()
-        tokens = [
-            t.BARRA,
-            t.ESTRELLA,
-            t.MODULO
-        ]
+        tokens = [t.BARRA, t.ESTRELLA, t.MODULO]
         while self.match(tokens):
             operator = self.previous()
             right = self.unary()

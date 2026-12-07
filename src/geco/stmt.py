@@ -3,6 +3,7 @@ from geco_token import Token
 from typing import Protocol
 from abc import ABC, abstractmethod
 
+
 class Stmt(ABC):
     def __init__(self):
         pass
@@ -11,12 +12,14 @@ class Stmt(ABC):
     def accept(self, visitor):
         pass
 
+
 class Block(Stmt):
     def __init__(self, statements):
         self.statements = statements
 
     def accept(self, visitor):
         return visitor.visitBlock(self)
+
 
 class Expression(Stmt):
     def __init__(self, expression):
@@ -25,12 +28,14 @@ class Expression(Stmt):
     def accept(self, visitor):
         return visitor.visitExpression(self)
 
+
 class Print(Stmt):
     def __init__(self, expression):
         self.expression = expression
 
     def accept(self, visitor):
         return visitor.visitPrint(self)
+
 
 class Var(Stmt):
     def __init__(self, name, initializer):
@@ -39,6 +44,25 @@ class Var(Stmt):
 
     def accept(self, visitor):
         return visitor.visitVarStmt(self)
+
+
+class If(Stmt):
+    def __init__(self, condition, thenBranch, elseBranch):
+        self.condition = condition
+        self.thenBranch = thenBranch
+        self.elseBranch = elseBranch
+
+    def accept(self, visitor):
+        return visitor.visitIf(self)
+
+
+class While(Stmt):
+    def __init__(self, condition, body):
+        self.condition = condition
+        self.body = body
+
+    def accept(self, visitor):
+        return visitor.visitWhile(self)
 
 
 class Visitor(Protocol):
