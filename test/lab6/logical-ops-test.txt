@@ -1,0 +1,11 @@
+sea a = 1;
+sea b = nulo;
+sea c = 2;
+
+imp a o b;
+imp b o a;
+imp a o c;
+imp c o a;
+imp a y c;
+imp a y b;
+imp b y a;

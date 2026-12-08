@@ -1,0 +1,8 @@
+sea verdadero;
+si (5 > 10) {
+    verdadero = 5;
+}
+sino {
+    verdadero = 10;
+}
+imp verdadero;

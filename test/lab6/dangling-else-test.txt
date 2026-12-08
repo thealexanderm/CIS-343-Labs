@@ -1,0 +1,30 @@
+sea resulto = "start";
+si (resulto = "start") {
+    resulto = "outer if";
+    si (resulto == "inner if") {
+        imp resulto;
+    }
+    sino {
+        resulto = "inner else";
+        imp resulto;
+    }
+}
+sino {
+    resulto = "outer else";
+    imp resulto;
+}
+
+si (resulto == nulo) {
+    resulto = "outer if 2";
+    si (resulto == "inner if 2") {
+        imp resulto;
+    }
+    sino {
+        resulto = "inner else 2";
+        imp resulto;
+    }
+}
+sino {
+    resulto = "outer else 2";
+    imp resulto;
+}

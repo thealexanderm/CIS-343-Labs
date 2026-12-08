@@ -57,7 +57,7 @@ class Parser:
         self.consume(t.PAR_IZQ, "Se espera '(' después de 'desde'.")
         if self.match([t.PUNTO_Y_COMA]):
             initializer = None
-        elif self.match([t.DEFINICION]):
+        elif self.match([t.SEA]):
             initializer = self.varDeclaration()
         else:
             initializer = self.expressionStatement()
@@ -70,7 +70,7 @@ class Parser:
         increment = None
         if not self.check(t.PAR_DER):
             increment = self.expression()
-        self.consume(t.PAR_DER, "Se espera ')' depués de las frases de desde.")
+        self.consume(t.PAR_DER, "Se espera ')' después de las frases de desde.")
 
         body = self.statement()
 
@@ -138,9 +138,11 @@ class Parser:
 
     def And(self):
         expr = self.equality()
-        operator = self.previous()
-        right = self.equality()
-        expr = Logical(expr, operator, right)
+
+        while self.match([t.Y]):
+            operator = self.previous()
+            right = self.equality()
+            expr = Logical(expr, operator, right)
         return expr
 
     def assignment(self):

@@ -1,0 +1,5 @@
+sea i = 0;
+mientras (i<10 {
+    imp i;
+    i = i + 1;
+}

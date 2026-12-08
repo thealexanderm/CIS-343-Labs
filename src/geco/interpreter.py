@@ -10,26 +10,26 @@ class Interpreter(printer_visitor, stmt_visitor):
     def __init__(self) -> None:
         self.environment = Environment()
 
-    def visitWhileStmt(self, stmt):
+    def visitWhile(self, stmt):
         while self.isTruthy(self.evaluate(stmt.condition)):
             self.execute(stmt.body)
 
-    def visitIfStmt(self, stmt):
+    def visitIf(self, stmt):
         if self.isTruthy(self.evaluate(stmt.condition)):
             self.execute(stmt.thenBranch)
         elif stmt.elseBranch is not None:
             self.execute(stmt.elseBranch)
         return None
 
-    def visitLogicalExpr(self, expr):
+    def visitLogical(self, expr):
         left = self.evaluate(expr.left)
 
         if expr.operator.type is Tipo.O:
             if self.isTruthy(left):
                 return left
-            else:
-                if not self.isTruthy(left):
-                    return left
+        else:
+            if not self.isTruthy(left):
+                return left
         return self.evaluate(expr.right)
 
     def visitVarStmt(self, stmt):
@@ -46,6 +46,7 @@ class Interpreter(printer_visitor, stmt_visitor):
     def visitAssign(self, expr):
         value = self.evaluate(expr.value)
         self.environment.assign(expr.name, value)
+        return value
 
     def visitBlock(self, stmt) -> object:
         self.executeBlock(stmt.statements, Environment(self.environment))
