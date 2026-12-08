@@ -1,0 +1,5 @@
+defi hola(nombre, apellido) {
+    imp "Hola, " + nombre + " " + apellido + "!";
+}
+
+hola("Alex", "Mulder");

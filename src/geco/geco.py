@@ -6,6 +6,9 @@ from interpreter import Interpreter
 
 
 class Geco:
+    def __init__(self) -> None:
+        self.interpreter = Interpreter() #type: ignore
+    
     def run(self, source):
         ErrorHandler.had_error = False
         tokens = Scanner(source).scan_tokens()
@@ -14,7 +17,7 @@ class Geco:
         if ErrorHandler.had_error:
             return
 
-        print(Interpreter().interpret(statements))
+        self.interpreter.interpret(statements)
 
     def run_file(self, path):
         with open(path, encoding="utf-8") as source_file:

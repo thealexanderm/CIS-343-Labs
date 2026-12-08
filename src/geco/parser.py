@@ -1,7 +1,7 @@
 from printer_tool import *
 from token_type import Tipo as t
 from error_handler import ErrorHandler
-from stmt import Print, Expression, Var, Block, If, While
+from stmt import Print, Expression, Var, Block, If, While, Function, Return
 
 
 class ParseError(RuntimeError):
@@ -21,6 +21,8 @@ class Parser:
 
     def declaration(self):
         try:
+            if self.match([t.DEFINICION]):
+                return self.function("definición")
             if self.match([t.SEA]):
                 return self.varDeclaration()
             return self.statement()
@@ -28,8 +30,22 @@ class Parser:
             self.synchronize()
             return None
 
+    def function(self, kind):
+        name = self.consume(t.IDENTIFICADOR, f"Se espera el nombre de la {kind}.")
+        self.consume(t.PAR_IZQ, f"Se espera '(' después del nombre de la {kind}.")
+        parameters = []
+        if not self.check(t.PAR_DER):
+            while True:
+                parameters.append(self.consume(t.IDENTIFICADOR, "Se espera el nombre del parámetro."))
+                if not self.match([t.COMA]):
+                    break
+        self.consume(t.PAR_DER, "Se espera ')' después de los parámetros.")
+        self.consume(t.LLAVE_IZQ, "Se espera '{' antes del cuerpo de la " + f"{kind}.")
+        body = self.block()
+        return Function(name, parameters, body)
+
     def varDeclaration(self):
-        name = self.consume(t.IDENTIFICADOR, "Se espera un nombre de variable.")
+        name = self.consume(t.IDENTIFICADOR, "Se espera el nombre de la variable.")
 
         initializer = None
         if self.match([t.ASIGNAR]):
@@ -47,11 +63,21 @@ class Parser:
             return self.ifStatement()
         if self.match([t.IMPRIMIR]):
             return self.printStatement()
+        if self.match([t.RETORNAR]):
+            return self.returnStatement()
         if self.match([t.MIENTRAS]):
             return self.whileStatement()
         if self.match([t.LLAVE_IZQ]):
             return Block(self.block())
         return self.expressionStatement()
+
+    def returnStatement(self):
+        keyword = self.previous()
+        value = None
+        if not self.check(t.PUNTO_Y_COMA):
+            value = self.expression()
+        self.consume(t.PUNTO_Y_COMA, "Se espera ';' después del valor de retornar.")
+        return Return(keyword, value)
 
     def forStatement(self):
         self.consume(t.PAR_IZQ, "Se espera '(' después de 'desde'.")
@@ -234,7 +260,26 @@ class Parser:
             operator = self.previous()
             right = self.unary()
             return Unary(operator, right)
-        return self.primary()
+        return self.call()
+
+    def call(self):
+        expr = self.primary()
+        while True:
+            if self.match([t.PAR_IZQ]):
+                expr = self.finishCall(expr)
+            else:
+                break
+        return expr
+
+    def finishCall(self, callee):
+        arguments = []
+        if not self.check(t.PAR_DER):
+            while True:
+                arguments.append(self.expression())
+                if not self.match([t.COMA]):
+                    break
+        paren = self.consume(t.PAR_DER, "Se espera ')' después del argumentos.")
+        return Call(callee, paren, arguments)
 
     def primary(self):
         if self.match([t.FALSO]):

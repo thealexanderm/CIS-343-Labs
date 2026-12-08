@@ -3,12 +3,35 @@ from stmt import Visitor as stmt_visitor
 from token_type import Tipo
 from RtimeError import RtimeError
 from error_handler import ErrorHandler
+from Return import Return
 from environment import Environment
+from geco_callable import GecoCallable, Clock, GecoFunction
 
 
 class Interpreter(printer_visitor, stmt_visitor):
     def __init__(self) -> None:
-        self.environment = Environment()
+        self.globals = Environment()
+        self.environment = self.globals
+        self.globals.define("reloj", Clock())
+
+    def visitFunction(self, stmt):
+        function = GecoFunction(stmt, self.environment)
+        self.environment.define(stmt.name.lexeme, function)
+
+    def visitCall(self, expr):
+        callee = self.evaluate(expr.callee)
+        arguments = []
+        for argument in expr.arguments:
+            arguments.append(self.evaluate(argument))
+
+        if not isinstance(callee, GecoCallable):
+            raise RtimeError(expr.paren, "Solo se puede ejecutar funciónes y clases.")
+        
+        function = callee
+
+        if len(arguments) != function.arity():
+            raise RtimeError(expr.paren, f"Se espera {function.arity()} argumentos, pero se recibió {len(arguments)}.")
+        return function.call(self, arguments)
 
     def visitWhile(self, stmt):
         while self.isTruthy(self.evaluate(stmt.condition)):
@@ -42,6 +65,12 @@ class Interpreter(printer_visitor, stmt_visitor):
 
     def visitVariableExpr(self, variable):
         return self.environment.get(variable.name)
+
+    def visitReturn(self, stmt):
+        value = None
+        if stmt.value is not None:
+            value = self.evaluate(stmt.value)
+        raise Return(value)
 
     def visitAssign(self, expr):
         value = self.evaluate(expr.value)

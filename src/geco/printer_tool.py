@@ -74,6 +74,14 @@ class Logical(Expr):
     def accept(self, visitor: Visitor):
         return visitor.visitLogical(self)
 
+class Call(Expr):
+    def __init__(self, callee, paren, arguments):
+        self.callee = callee
+        self.paren = paren
+        self.arguments = arguments
+
+    def accept(self, visitor):
+        return visitor.visitCall(self)
 
 class Visitor(Protocol):
     def visitBinary(self, binary: Binary) -> object:
@@ -95,4 +103,7 @@ class Visitor(Protocol):
         pass
 
     def visitLogical(self, expr):
+        pass
+
+    def visitCall(self, expr):
         pass

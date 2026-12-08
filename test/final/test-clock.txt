@@ -1,0 +1,4 @@
+imp reloj();
+imp reloj(42);
+sea a = 42;
+imp a();

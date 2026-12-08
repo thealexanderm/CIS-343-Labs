@@ -12,6 +12,22 @@ class Stmt(ABC):
     def accept(self, visitor):
         pass
 
+class Return(Stmt):
+    def __init__(self, keyword, value):
+        self.keyword = keyword
+        self.value = value
+
+    def accept(self, visitor):
+        return visitor.visitReturn(self)
+
+class Function(Stmt):
+    def __init__(self, name, params, body):
+        self.name = name
+        self.params = params
+        self.body = body
+
+    def accept(self, visitor):
+        return visitor.visitFunction(self)
 
 class Block(Stmt):
     def __init__(self, statements):
@@ -67,9 +83,6 @@ class While(Stmt):
 
 class Visitor(Protocol):
     def visitBlock(self, stmt) -> object:
-        pass
-
-    def visitClass(self, stmt) -> object:
         pass
 
     def visitExpression(self, stmt) -> object:

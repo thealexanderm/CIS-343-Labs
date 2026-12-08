@@ -1,0 +1,11 @@
+defi makeCounter() {
+    sea i = 0;
+    defi count() {
+        i = i + 1;
+        imp i;
+    }
+    retorna count;
+}
+sea counter = makeCounter();
+counter();
+counter();

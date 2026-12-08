@@ -1,0 +1,8 @@
+defi fib(n) {
+    si (n <= 1) retorna n;
+    retorna fib(n - 2) + fib(n - 1);
+}
+
+desde (sea i = 0; i < 20; i = i + 1) {
+    imp fib(i);
+}
