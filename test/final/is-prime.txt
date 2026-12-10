@@ -1,0 +1,33 @@
+defi isprime(n) {
+    si ((n%1) !=0){
+        retorna "Error: decimal";
+    }
+    si (n <= 0) {
+        retorna "Error: not greater than zero";
+    }
+    si (n == 2) {
+        retorna cierto;
+    }
+    sea num = (n/2)+1;
+    si (n > 1) {
+        desde (sea i=2; i<=num; i = i + 1) {
+            si ((n%i) == 0) {
+                retorna falso;
+            }
+        }
+        retorna cierto;
+    }
+    sino {
+        retorna falso;
+    }
+}
+
+imp isprime(2); #True
+imp isprime(73); #True
+imp isprime(1021); #True
+imp isprime(1023); #False
+imp isprime(9); #False
+imp isprime(3,14); #Error
+imp isprime(0); #Error
+imp isprime(-3); #Error
+imp isprime("42"); #Error
